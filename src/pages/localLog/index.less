@@ -1,0 +1,91 @@
+.logTable {
+  width: 300px;
+  flex: 1;
+}
+
+.boxMain {
+  display: flex;
+}
+
+.jsonShow {
+  font-size: 14px;
+  width: 600px;
+  height: 640px;
+  overflow: scroll;
+  padding: 0px 0 0 10px;
+}
+.local-log-container {
+  padding: 24px;
+}
+.local-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.file-info {
+  display: flex;
+  gap: 8px;
+}
+.import-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.search-section {
+  display: flex;
+  align-items: center;
+}
+.content-container {
+  display: flex;
+  gap: 24px;
+  height: calc(100vh - 240px);
+}
+.list-container {
+  flex: 1;
+  border: 1px solid #e8e8e8;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.json-view-container {
+  height: calc(100% - 80px);
+  overflow: auto;
+  border: 1px solid #e8e8e8;
+  border-radius: 4px;
+  padding: 16px;
+  background: #fafafa;
+}
+.empty-state {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.list-item {
+  padding: 12px;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.list-item-content {
+  flex: 1;
+  overflow: hidden;
+}
+.list-item-path {
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #1890ff;
+  display: flex;
+  align-items: center;
+}
+.list-item-value {
+  font-family: monospace;
+  font-size: 12px;
+  color: #52c41a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

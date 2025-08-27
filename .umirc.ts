@@ -7,7 +7,10 @@ export default defineConfig({
   nodeModulesTransform: {
     type: 'none',
   },
-  routes: [{ path: '/', component: '@/pages/index' }],
+  routes: [
+    { path: '/', component: '@/pages/index' },
+    { path: '/localLog', component: '@/pages/localLog/index' },
+  ],
   fastRefresh: {},
   publicPath: APP_BASE_PATH,
   base: APP_BASE,

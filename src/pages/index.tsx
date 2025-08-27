@@ -24,6 +24,7 @@ import {
   LinkOutlined,
   ApiOutlined,
   SwapOutlined,
+  FileOutlined,
 } from '@ant-design/icons';
 import RealLog from './RealLog';
 import Replay from './Replay';
@@ -68,11 +69,11 @@ export default function IndexPage() {
       ellipsis: true,
       textWrap: 'word-break',
       className: 'tablelogInfo',
-      render(info, record) {
+      render(info: string, record) {
         if (record.logType === 'recordVideo') {
           return '-';
         }
-        return info;
+        return info.slice(0, 100);
       },
     },
     {
@@ -231,6 +232,10 @@ export default function IndexPage() {
 
   const handleClick = (e: any) => {
     console.log('click ', e);
+    if (e.key === 'localLog') {
+      window.open('/localLog', '_blank');
+      return;
+    }
     setCurrent(e.key);
   };
 
@@ -304,6 +309,9 @@ export default function IndexPage() {
           </Menu.Item>
           <Menu.Item key="whiteUser" icon={<AppstoreOutlined />}>
             直连白名单
+          </Menu.Item>
+          <Menu.Item key="localLog" icon={<FileOutlined />}>
+            本地日志
           </Menu.Item>
         </Menu>
         <div className={styles.connectionMain} onClick={handleShowUser}>
@@ -434,6 +442,7 @@ export default function IndexPage() {
       <div style={{ display: current === 'whiteUser' ? 'block' : 'none' }}>
         <WhiteUser />
       </div>
+
       <textarea
         title="复制详情"
         id="copyDom"
