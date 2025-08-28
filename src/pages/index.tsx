@@ -233,7 +233,10 @@ export default function IndexPage() {
   const handleClick = (e: any) => {
     console.log('click ', e);
     if (e.key === 'localLog') {
-      window.open('/localLog', '_blank');
+      window.open(
+        window.location.origin + process.env.APP_BASE + '#' + '/localLog',
+        '_blank',
+      );
       return;
     }
     setCurrent(e.key);
@@ -294,7 +297,8 @@ export default function IndexPage() {
   };
   const handleCheckUser = (user) => {
     window.location.href =
-      window.location.origin + process.env.APP_BASE + `?roomId=${user}`;
+      window.location.origin + process.env.APP_BASE + `#?roomId=${user}`;
+    window.location.reload();
   };
 
   return (
