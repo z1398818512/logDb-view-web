@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'umi';
-import { CopyFilled } from '@ant-design/icons';
+import { CopyFilled, QuestionCircleOutlined } from '@ant-design/icons';
 import pako from 'pako';
 // import 'antd/dist/antd.css';
 import {
@@ -13,6 +13,8 @@ import {
   Drawer,
   Progress,
   message,
+  Switch,
+  Tooltip,
 } from 'antd';
 import styles from './index.less';
 import initIo from './socket.js';
@@ -125,6 +127,8 @@ export default function IndexPage() {
     pageSizeOptions: [1, 5, 10, 100, 200, 500],
     defaultPageSize: 10,
   });
+  // 新增省流模式状态，默认开启
+  const [isSaveDataMode, setIsSaveDataMode] = useState(true);
 
   useEffect(async () => {
     socket = await initIo({ roomId, onConnection, onClosed, onGetUser });
@@ -250,6 +254,7 @@ export default function IndexPage() {
       end: end ? new Date(end).getTime() : undefined,
       logType,
       infoText,
+      isSaveDataMode, // 添加省流模式参数
     };
     setFilterData(data);
     queryArr({ ...data, pageIndex: 1 });
@@ -306,13 +311,13 @@ export default function IndexPage() {
       <div className={styles.headMain}>
         <Menu onClick={handleClick} selectedKeys={[current]} mode="horizontal">
           <Menu.Item key="logInfo" icon={<MailOutlined />}>
-            日志详情
+            线上日志
           </Menu.Item>
           <Menu.Item key="realLog" icon={<AppstoreOutlined />}>
-            实时日志
+            线上控制台
           </Menu.Item>
           <Menu.Item key="whiteUser" icon={<AppstoreOutlined />}>
-            直连白名单
+            名单配置
           </Menu.Item>
           <Menu.Item key="localLog" icon={<FileOutlined />}>
             本地日志
@@ -387,6 +392,24 @@ export default function IndexPage() {
           </Form.Item>
           <Form.Item label="内容" name="infoText">
             <Input />
+          </Form.Item>
+          <Form.Item label="省流模式">
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <Switch
+                checked={isSaveDataMode}
+                onChange={(checked) => setIsSaveDataMode(checked)}
+                checkedChildren="开启"
+                unCheckedChildren="关闭"
+              />
+              <Tooltip
+                title="日志内容过大时开启该选项可以有效提升日志加载速度"
+                placement="right"
+              >
+                <QuestionCircleOutlined
+                  style={{ marginLeft: 8, color: '#1890ff' }}
+                />
+              </Tooltip>
+            </div>
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit">

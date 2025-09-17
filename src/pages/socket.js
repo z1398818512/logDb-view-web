@@ -1,13 +1,13 @@
 'use strict';
 const io = require('socket.io-client');
-import { apiUrl } from '../config/index';
+import { serverUrl } from '../config/index';
 import { Modal } from 'antd';
 
 const initIo = (params) => {
   const { roomId, onConnection, onClosed, onGetUser } = params;
   return new Promise((resolve) => {
     let timerId = null;
-    const socket = io(`${apiUrl}/admin`, {
+    const socket = io(`${serverUrl}/admin`, {
       // const socket = io('http://127.0.0.1:7001/admin', {
       // const socket = io('https://printcenter.kuaidizs.cn/admin', {
       path: '/logdb/socket.io',
