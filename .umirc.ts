@@ -10,7 +10,7 @@ export default defineConfig({
   },
   routes: [
     { path: '/', component: '@/pages/index' },
-    { path: '/localLog', component: '@/pages/localLog/index' },
+    { path: '/localLog', component: '@/pages/LocalLog/index' },
   ],
   fastRefresh: {},
   publicPath: APP_BASE_PATH,

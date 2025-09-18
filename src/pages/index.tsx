@@ -34,7 +34,7 @@ import ErrCode from './ErrCode';
 
 // import the react-json-view component
 import ReactJson from 'react-json-view';
-import WhiteUser from './WhiteUser';
+import WhiteUser from './WhiteUser/index';
 
 // use the component in your app!
 
@@ -75,7 +75,7 @@ export default function IndexPage() {
         if (record.logType === 'recordVideo') {
           return '-';
         }
-        return info.slice(0, 100);
+        return info && info.slice(0, 100);
       },
     },
     {
@@ -117,7 +117,9 @@ export default function IndexPage() {
   const [current, setCurrent] = useState('logInfo');
   const [userId, setUserId] = useState('');
   const [isConnection, setIsConnection] = useState(false);
+  const [userIdList, setUserIdList] = useState([]) as any;
   const [userList, setUserList] = useState([]) as any;
+
   const [isOpenDrawer, setIsOpenDrawer] = useState(false);
   const [progress, setProgress] = useState(0);
   const [pagination, setPagination] = useState({
@@ -215,7 +217,23 @@ export default function IndexPage() {
     setLoding(false);
   };
   const onGetUser = (users: Array<string> = []) => {
-    setUserList(users.map((user) => String(user)));
+    setUserIdList(users.map((user) => String(user)));
+    let map: any = {};
+    setUserList(
+      users.map((user, i) => {
+        const [name, zid] = user.split('_');
+        users.some((u, i2) => {
+          if (u.startsWith(`${name}`)) {
+            map[`${name}`] = i2;
+            return true;
+          }
+        });
+        return {
+          userId: user,
+          displayName: map[`${name}`] === i ? name : user,
+        };
+      }),
+    );
     if (users.includes(userId)) {
       setLoding(false);
     } else {
@@ -335,16 +353,13 @@ export default function IndexPage() {
                 />
                 <span>本地已连接</span>
               </span>
-              {/* {(userList.indexOf(userId) ? (userId) : <span style={{ color: '#E17874', marginLeft: 5 }}>
-                <ApiOutlined
-                title="已断开"
-                style={{ fontSize: 20, color: '#E17874' }}/>
-                  <span>(远程用户已断开)</span>
-              </span>)} */}
-              {~userList.indexOf(userId) ? (
+              {~userIdList.indexOf(userId) ? (
                 <span>
                   <span style={{ marginRight: 20 }}>|</span>(已连接远程客户：{' '}
-                  <span style={{ color: '#057805' }}>{userId}</span>)
+                  <span style={{ color: '#057805' }}>
+                    {userList.find((u) => u.userId === userId)?.displayName}
+                  </span>
+                  )
                 </span>
               ) : (
                 userId && (
@@ -421,13 +436,19 @@ export default function IndexPage() {
           <Table
             columns={columns}
             dataSource={data}
-            pagination={{ ...pagination, onChange }}
+            pagination={{
+              ...pagination,
+              onChange,
+              showSizeChanger: true, // 始终显示每页条数选择器
+              showQuickJumper: true, // 始终显示快速跳转输入框
+              showTotal: (total) => `共 ${total} 条数据`, // 始终显示总条数
+              showLessItems: false, // 不使用精简模式
+            }}
             loading={{
               spinning: loding,
               indicator: (
                 <Progress percent={progress} type="circle" size={100} />
               ),
-              // tip: `正在加载数据 (${progress}%)`
             }}
             scroll={{ y: 650 }}
             expandable={{
@@ -478,12 +499,12 @@ export default function IndexPage() {
       <Drawer title="可连接的用户" onClose={onCloseDrawer} open={isOpenDrawer}>
         {userList.map((item) => (
           <Button
-            type={item == userId ? 'primary' : 'text'}
+            type={item.userId == userId ? 'primary' : 'text'}
             size="small"
             style={{ marginRight: 5 }}
-            onClick={handleCheckUser.bind(null, item)}
+            onClick={handleCheckUser.bind(null, item.userId)}
           >
-            {item}
+            {item.displayName}
           </Button>
         ))}
       </Drawer>

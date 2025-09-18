@@ -12,7 +12,7 @@ import {
   Switch,
   Tooltip,
 } from 'antd';
-import { apiUrl, isAdmin } from '../config/index';
+import { apiUrl, isAdmin } from '../../config/index';
 import {
   AppstoreOutlined,
   BlockOutlined,
@@ -24,8 +24,12 @@ interface UserItem {
   remark: string;
 }
 
+// 在文件顶部导入VersionControl组件和CodeOutlined图标
+import VersionControl from './VersionControl';
+import { CodeOutlined } from '@ant-design/icons';
+
 export default function WhiteUser() {
-  // 当前选中的菜单
+  // 当前选中的菜单 - 添加'versionControl'作为默认选项之一
   const [currentMenu, setCurrentMenu] = useState('whiteList');
 
   // 直连白名单相关状态
@@ -552,6 +556,7 @@ export default function WhiteUser() {
     );
   };
 
+  // 在返回部分的Menu组件中添加版本控制页签
   return (
     <div style={{ padding: 20 }}>
       <Menu
@@ -566,9 +571,14 @@ export default function WhiteUser() {
         <Menu.Item key="disabledLogDb" icon={<BlockOutlined />}>
           禁用logDb名单
         </Menu.Item>
+        {false && (
+          <Menu.Item key="versionControl" icon={<CodeOutlined />}>
+            版本控制
+          </Menu.Item>
+        )}
       </Menu>
 
-      {/* 页面功能简介 */}
+      {/* 页面功能简介 - 添加版本控制的说明 */}
       <div style={{ marginBottom: 20, fontSize: 12 }}>
         {currentMenu === 'whiteList' && (
           <Alert
@@ -582,11 +592,18 @@ export default function WhiteUser() {
             type="info"
           />
         )}
+        {currentMenu === 'versionControl' && (
+          <Alert
+            message="版本控制：允许选择应用的版本，并设置版本的生效范围。"
+            type="info"
+          />
+        )}
       </div>
 
-      {/* 根据当前选中的菜单渲染对应的内容 */}
+      {/* 根据当前选中的菜单渲染对应的内容 - 添加版本控制内容渲染 */}
       {currentMenu === 'whiteList' && renderListContent(true)}
       {currentMenu === 'disabledLogDb' && renderListContent(false)}
+      {currentMenu === 'versionControl' && <VersionControl />}
     </div>
   );
 }
