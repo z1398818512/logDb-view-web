@@ -1,6 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'umi';
-import { CopyFilled, QuestionCircleOutlined } from '@ant-design/icons';
+import {
+  CopyFilled,
+  QuestionCircleOutlined,
+  DownloadOutlined,
+  LoadingOutlined,
+  PlayCircleOutlined,
+} from '@ant-design/icons';
 import pako from 'pako';
 // import 'antd/dist/antd.css';
 import {
@@ -44,6 +50,9 @@ export default function IndexPage() {
   const chunkDataList = useRef([]);
   const location = useLocation();
   const { roomId } = location.query || {};
+  const [downloadingMap, setDownloadingMap] = useState<Record<string, boolean>>(
+    {},
+  );
   const columns = [
     // { title: '序号', dataIndex: 'id', key: 'id', width: 100, fixed: true },
     { title: '日期', dataIndex: 'time', key: 'time', width: 150, fixed: true },
@@ -75,6 +84,44 @@ export default function IndexPage() {
         if (record.logType === 'recordVideo') {
           return '-';
         }
+
+        // 如果hasLoggerData为true，显示下载图标或loading图标
+        if (record.hasLoggerData || record.hasRecordEvent) {
+          // 检查当前记录是否正在下载
+          const isDownloading = downloadingMap[record.id];
+
+          return (
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <span>{info && info.slice(0, 20)}</span>
+              {isDownloading ? (
+                <LoadingOutlined style={{ marginLeft: 8 }} />
+              ) : (
+                <>
+                  <DownloadOutlined
+                    style={{
+                      marginLeft: 8,
+                      color: '#1890ff',
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      getDetil(record);
+                    }}
+                    title="下载完整日志"
+                  />
+                  {record.hasRecordEvent && (
+                    <PlayCircleOutlined
+                      style={{ marginLeft: 10, fontSize: 20, color: '#8c8c8c' }}
+                      onClick={() => {
+                        getDetil(record);
+                      }}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          );
+        }
+
         return info && info.slice(0, 100);
       },
     },
@@ -108,12 +155,12 @@ export default function IndexPage() {
       },
     },
   ];
-  const [data, setData] = useState([]);
+  const [loggerList, setLoggerList] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [loding, setLoding] = useState(false);
   const [jsonObj, setJsonObj] = useState(null);
   const [textLog, setTextLog] = useState('');
-  const [filterData, setFilterData] = useState({});
+  const [filterData, setFilterData] = useState({ isSaveDataMode: true });
   const [current, setCurrent] = useState('logInfo');
   const [userId, setUserId] = useState('');
   const [isConnection, setIsConnection] = useState(false);
@@ -126,7 +173,7 @@ export default function IndexPage() {
     current: 1,
     pageSize: 10,
     total: 0,
-    pageSizeOptions: [1, 5, 10, 100, 200, 500],
+    pageSizeOptions: [1, 5, 10, 100, 200, 500, 1000, 2000, 5000, 10000],
     defaultPageSize: 10,
   });
   // 新增省流模式状态，默认开启
@@ -142,7 +189,7 @@ export default function IndexPage() {
         return;
       }
       let {
-        dataList: compressedData,
+        data: compressedData,
         total,
         pageIndex,
         pageSize,
@@ -185,7 +232,6 @@ export default function IndexPage() {
           console.error('解压失败:', err);
         }
       }
-
       setPagination({
         ...pagination,
         total,
@@ -200,9 +246,56 @@ export default function IndexPage() {
       });
 
       console.log('请求到参数');
-      setData(dataList);
+      setLoggerList(dataList);
       setLoding(false);
       setProgress(0);
+    });
+    socket.on('responseDetail', ({ data, state = 100, msg = '' }) => {
+      if (state != 100) {
+        message.error(msg);
+        setLoding(false);
+        return;
+      }
+      let { data: compressedData, compressed, chunkInfo } = data;
+      // 新增解压逻辑
+      if (compressed === 'chunk') {
+        const { currentChunk, totalChunks, size } = chunkInfo;
+        const newProgress = Math.round((currentChunk / totalChunks) * 100);
+        compressedData &&
+          (chunkDataList.current[currentChunk - 1] = atob(compressedData));
+        if (currentChunk < totalChunks) {
+          return false;
+        }
+
+        const combinedBase64 = chunkDataList.current.join('');
+        chunkDataList.current = [];
+        const binaryString = combinedBase64;
+        const uintArray = new Uint8Array(size);
+        for (let i = 0; i < binaryString.length; i++) {
+          uintArray[i] = binaryString.charCodeAt(i);
+        }
+        const originalData = JSON.parse(
+          pako.inflate(uintArray, { to: 'string' }),
+        );
+        compressedData = originalData;
+      }
+      let { recordEvent, loggerInfo, infoData } = compressedData;
+
+      setLoggerList((prevLoggerList: any) =>
+        prevLoggerList.map((item: any) =>
+          item.id === data.id
+            ? {
+                ...item,
+                recordEvent,
+                loggerInfo: loggerInfo || item.loggerInfo,
+                infoData,
+                hasRecordEvent: false,
+                hasLoggerData: false,
+              }
+            : item,
+        ),
+      );
+      setDownloadingMap((prev) => ({ ...prev, [data.id]: false }));
     });
 
     queryArr();
@@ -263,6 +356,13 @@ export default function IndexPage() {
     }
     setCurrent(e.key);
   };
+
+  function getDetil(record: any) {
+    setDownloadingMap((prev) => ({ ...prev, [record.id]: true }));
+    if (socket) {
+      socket.emit('queryDetail', { id: record.id });
+    }
+  }
 
   const onFinish = (values: any) => {
     console.log('finish:', values);
@@ -435,7 +535,7 @@ export default function IndexPage() {
         <div className={styles.boxMain}>
           <Table
             columns={columns}
-            dataSource={data}
+            dataSource={loggerList}
             pagination={{
               ...pagination,
               onChange,
