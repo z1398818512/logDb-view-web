@@ -49083,14 +49083,22 @@
             onClose: qe,
             open: ne,
             children: J.map((e) =>
-              Object(Gl['jsx'])(
+              Object(Gl['jsxs'])(
                 se['a'],
                 {
                   type: e.userId == B ? 'primary' : 'text',
                   size: 'small',
                   style: { marginRight: 5 },
                   onClick: Ye.bind(null, e.userId),
-                  children: e.defaultName,
+                  children: [
+                    e.defaultName,
+                    e.version < '2.0.0' &&
+                      Object(Gl['jsxs'])(Re['a'], {
+                        color: 'blue',
+                        style: { marginLeft: 5, fontSize: 10 },
+                        children: ['v', e.version],
+                      }),
+                  ],
                 },
                 e.userId,
               ),

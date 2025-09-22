@@ -620,6 +620,11 @@ export default function IndexPage() {
             key={item.userId}
           >
             {item.defaultName}
+            {item.version < '2.0.0' && (
+              <Tag color="blue" style={{ marginLeft: 5, fontSize: 10 }}>
+                v{item.version}
+              </Tag>
+            )}
           </Button>
         ))}
       </Drawer>
