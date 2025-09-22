@@ -139,6 +139,7 @@ export default function IndexPage() {
         }
         btn.push(
           <CopyFilled
+            key="copy"
             style={{ fontSize: 20 }}
             onClick={() => {
               const tkl = document.getElementById('copyDom');
@@ -201,7 +202,7 @@ export default function IndexPage() {
         chunkInfo,
       } = data;
       // 新增解压逻辑
-      let dataList = compressedData;
+      let dataList = compressedData || data.dataList;
       if (compressed === 'chunk') {
         const { currentChunk, totalChunks, size } = chunkInfo;
         const newProgress = Math.round((currentChunk / totalChunks) * 100);
@@ -616,6 +617,7 @@ export default function IndexPage() {
             size="small"
             style={{ marginRight: 5 }}
             onClick={handleCheckUser.bind(null, item.userId)}
+            key={item.userId}
           >
             {item.defaultName}
           </Button>
