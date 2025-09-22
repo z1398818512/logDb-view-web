@@ -21,6 +21,7 @@ import {
   message,
   Switch,
   Tooltip,
+  Tag,
 } from 'antd';
 import styles from './index.less';
 import initIo from './socket.js';
@@ -176,6 +177,9 @@ export default function IndexPage() {
     pageSizeOptions: [1, 5, 10, 100, 200, 500, 1000, 2000, 5000, 10000],
     defaultPageSize: 10,
   });
+
+  const currentUser = userList.find((u) => u.userId === userId);
+
   // 新增省流模式状态，默认开启
   const [isSaveDataMode, setIsSaveDataMode] = useState(true);
 
@@ -309,25 +313,28 @@ export default function IndexPage() {
     setIsConnection(false);
     setLoding(false);
   };
-  const onGetUser = (users: Array<string> = []) => {
-    setUserIdList(users.map((user) => String(user)));
+  const onGetUser = (
+    users: Array<{ roomId: string; version: string }> = [],
+  ) => {
+    setUserIdList(users.map((user) => String(user.roomId)));
     let map: any = {};
     setUserList(
       users.map((user, i) => {
-        const [name, zid] = user.split('_');
+        const [name, zid] = user.roomId.split('_');
         users.some((u, i2) => {
-          if (u.startsWith(`${name}`)) {
+          if (u.roomId.startsWith(`${name}`)) {
             map[`${name}`] = i2;
             return true;
           }
         });
         return {
-          userId: user,
-          displayName: map[`${name}`] === i ? name : user,
+          userId: user.roomId,
+          defaultName: map[`${name}`] === i ? name : user.roomId,
+          version: user.version,
         };
       }),
     );
-    if (users.includes(userId)) {
+    if (users.some((u) => u.roomId === userId)) {
       setLoding(false);
     } else {
       setIsConnection(true);
@@ -457,8 +464,11 @@ export default function IndexPage() {
                 <span>
                   <span style={{ marginRight: 20 }}>|</span>(已连接远程客户：{' '}
                   <span style={{ color: '#057805' }}>
-                    {userList.find((u) => u.userId === userId)?.displayName}
+                    {currentUser?.defaultName}
                   </span>
+                  <Tag style={{ marginLeft: 5 }} color="blue">
+                    v{currentUser?.version}
+                  </Tag>
                   )
                 </span>
               ) : (
@@ -508,24 +518,27 @@ export default function IndexPage() {
           <Form.Item label="内容" name="infoText">
             <Input />
           </Form.Item>
-          <Form.Item label="省流模式">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <Switch
-                checked={isSaveDataMode}
-                onChange={(checked) => setIsSaveDataMode(checked)}
-                checkedChildren="开启"
-                unCheckedChildren="关闭"
-              />
-              <Tooltip
-                title="日志内容过大时开启该选项可以有效提升日志加载速度"
-                placement="right"
-              >
-                <QuestionCircleOutlined
-                  style={{ marginLeft: 8, color: '#1890ff' }}
+          {currentUser?.version >= '2.0.0' && (
+            <Form.Item label="省流模式">
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <Switch
+                  checked={isSaveDataMode}
+                  onChange={(checked) => setIsSaveDataMode(checked)}
+                  checkedChildren="开启"
+                  unCheckedChildren="关闭"
                 />
-              </Tooltip>
-            </div>
-          </Form.Item>
+                <Tooltip
+                  title="日志内容过大时开启该选项可以有效提升日志加载速度"
+                  placement="right"
+                >
+                  <QuestionCircleOutlined
+                    style={{ marginLeft: 8, color: '#1890ff' }}
+                  />
+                </Tooltip>
+              </div>
+            </Form.Item>
+          )}
+
           <Form.Item>
             <Button type="primary" htmlType="submit">
               查询
@@ -604,7 +617,7 @@ export default function IndexPage() {
             style={{ marginRight: 5 }}
             onClick={handleCheckUser.bind(null, item.userId)}
           >
-            {item.displayName}
+            {item.defaultName}
           </Button>
         ))}
       </Drawer>
